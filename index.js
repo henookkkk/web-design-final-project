@@ -203,6 +203,10 @@
     const checkoutBtn = document.getElementById('checkoutBtn');
     const toast = document.getElementById('toast');
     const header = document.getElementById('header');
+     const restaurantList = document.getElementById('restaurantList');
+    const categoryList = document.getElementById('categoryList');
+    const restaurantButtons = restaurantList.querySelectorAll('.restaurant-item');
+    const categoryWrappers = categoryList.querySelectorAll('.category-wrapper');
 
     // Initialize
     document.addEventListener('DOMContentLoaded', () => {
@@ -246,6 +250,14 @@
 
       //catagorie filter
 
+      document.querySelectorAll('.category-item').forEach(item => {
+        item.addEventListener('click', () => {
+          document.querySelectorAll('.category-item').forEach(i => i.classList.remove('active'));
+          item.classList.add('active');
+          currentCategory = item.dataset.category;
+          renderMenu();
+        });
+      });
       //searchBar filter
       document.querySelectorAll('.category-item').forEach(item => {
         document.querySelector("#search-btn").addEventListener('click', () => {
@@ -277,6 +289,22 @@
         }
       });
     }
+    restaurantButtons.forEach(button => {
+      button.addEventListener('click', function() {
+        // Remove active class from all restaurant buttons
+        restaurantButtons.forEach(btn => btn.classList.remove('active'));
+        
+        // Add active class to clicked button
+        this.classList.add('active');
+        
+        // Get selected restaurant
+        const selectedRestaurant = this.dataset.restaurant;
+        
+        // Filter categories based on restaurant
+        filterCategories(selectedRestaurant);
+      });
+    });
+
     
    
 
@@ -361,10 +389,30 @@
         </form>
       `;
     }
-
+     function filterCategories(restaurant) {
+      categoryWrappers.forEach(wrapper => {
+        const button = wrapper.querySelector('.category-item');
+        const categoryRestaurants = button.dataset.restaurants.split(',');
+        
+        if (categoryRestaurants.includes(restaurant)) {
+          wrapper.style.display = 'flex';
+          wrapper.style.flexDirection = 'column';
+          wrapper.style.alignItems = 'center';
+        } else {
+          wrapper.style.display = 'none';
+        }
+      });
     // Close modal on outside click
     document.getElementById('checkoutModal').addEventListener('click', (e) => {
       if (e.target.id === 'checkoutModal') {
         closeCheckout();
       }
     });
+// Reset category selection to 'all'
+      const categoryButtons = categoryList.querySelectorAll('.category-item');
+      categoryButtons.forEach(btn => btn.classList.remove('active'));
+      categoryButtons[0].classList.add('active');
+    }
+
+    // Initialize: Show all categories on page load
+    filterCategories('all');
